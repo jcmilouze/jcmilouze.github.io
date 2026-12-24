@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  check:
+    name: Vérifier les pages statiques
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pages présentes et valides
+        run: |
+          set -e
+          for f in index.html cockpit/index.html; do
+            test -f "$f" || { echo "KO : $f absent"; exit 1; }
+            head -c 64 "$f" | grep -qi '<!doctype html' || { echo "KO : $f sans doctype"; exit 1; }
+            echo "OK : $f"
+          done
